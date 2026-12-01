@@ -31,7 +31,7 @@ varsa `docs/` altına işler. Liste değişmediyse hiçbir şey yapmaz. Kaynak b
 sayısı yüzde 10'dan fazla düşerse ya da beklenen sütunlar bulunamazsa) iş hata verir ve
 yayımlamaz; uygulamalar eldeki listeyle çalışmaya devam eder.
 
-Elle çalıştırmak için: Actions → "Katalog güncelle" → Run workflow. Yerelde:
+Elle çalıştırmak için: Actions → "İlaçlık katalog güncelleme" → Run workflow. Yerelde:
 
 ```bash
 npm ci

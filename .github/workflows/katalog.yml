@@ -1,4 +1,7 @@
-name: Katalog güncelle
+# İlaçlık uygulamasının (cengizkaraaslan/ilaclik) ilaç kataloğunu günceller.
+# TİTCK listelerini indirir, docs/ altına katalog + fark dosyalarını yazar; uygulama
+# bunları GitHub Pages üzerinden okur (uygulamada lib/catalog.ts).
+name: İlaçlık katalog güncelleme
 
 on:
   schedule:
