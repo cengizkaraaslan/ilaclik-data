@@ -74,3 +74,33 @@ export function parseProductPage(html) {
   const brand = decode(typeof ld?.brand === 'object' ? ld.brand?.name : ld?.brand);
   return { barcodes, name, brand };
 }
+
+/** Sayfanın kategori yolu (yapısal verideki BreadcrumbList); yoksa boş dizi. */
+export function parseBreadcrumb(html) {
+  for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try {
+      const j = JSON.parse(m[1]);
+      if (j?.['@type'] === 'BreadcrumbList' && Array.isArray(j.itemListElement)) {
+        return j.itemListElement.map((e) => decode(e?.name ?? e?.item?.name ?? ''));
+      }
+    } catch {
+      // bozuk blok → sıradaki
+    }
+  }
+  return [];
+}
+
+/** Takviye sayılan üst kategori (mağazanın kendi sınıflandırması). */
+export const SUPPLEMENT_TOP = 'Vitamin ve Sağlık';
+
+/**
+ * Kategori yolundan takviye mi? Yol: [site, "Tüm Ürünler", ÜST, ALT, …, ürün adı].
+ * Takviyeyse alt kategoriyi döndürür (ör. "Omega Takviyeleri"); değilse null.
+ * Alt kategori yoksa (yol doğrudan ürün adına iniyorsa) boş dizge döner.
+ */
+export function supplementCategory(crumbs) {
+  const i = crumbs.indexOf(SUPPLEMENT_TOP);
+  if (i < 0) return null;
+  const rest = crumbs.slice(i + 1, -1); // son öğe ürün adıdır
+  return rest[0] ?? '';
+}

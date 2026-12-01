@@ -5,7 +5,7 @@
   "description": "İlaçlık uygulaması için TİTCK listelerinden üretilen ilaç kataloğu",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test scripts/lib.test.mjs"
+    "test": "node --test scripts/lib.test.mjs scripts/takviye-lib.test.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0"

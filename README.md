@@ -24,6 +24,18 @@ Satır sütunları: `gtin, name, ing, atc, rx, st`
 Uygulama geride kaldıysa yalnız aradaki `delta` dosyalarını indirir. Son 12 fark tutulur; daha
 eski sürümdeki cihazlar tam listeyi indirir.
 
+## Takviye kataloğu (`docs/takviye/`)
+
+Gıda takviyeleri ve sporcu besinleri için barkod → ürün adı, marka, kategori listesi. Kaynak: çok
+markalı bir takviye mağazasının herkese açık ürün sayfaları (yalnız "Vitamin ve Sağlık" kategorisi).
+Dosya düzeni ilaç kataloğuyla aynıdır (`version.json`, `delta/<v>.json`, `catalog.json`);
+satır sütunları: `gtin, name, brand, cat`.
+
+`.github/workflows/takviye.yml` her çarşamba çalışır. Siteye yük olmaması için her ürün sayfası
+bir kez açılır ve sonuç `data/takviye-state.json` dosyasında tutulur; sonraki haftalarda yalnız yeni
+ürünlere ve 45 günden eski takviye kayıtlarına bakılır. İstekler arasında bekleme vardır; art arda
+hata alınırsa iş durur ve yayımlamaz.
+
 ## Çalışma
 
 `.github/workflows/katalog.yml` her salı çalışır: listeleri indirir, kataloğu üretir, değişiklik

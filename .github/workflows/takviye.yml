@@ -1,0 +1,53 @@
+# İlaçlık uygulamasının (cengizkaraaslan/ilaclik) TAKVİYE barkod kataloğunu günceller.
+# Çok markalı bir takviye mağazasının herkese açık ürün sayfalarını yavaşça gezer; barkod, ad ve
+# markayı okuyup docs/takviye/ altına katalog + fark dosyalarını yazar. Her sayfa bir kez açılır
+# (durum: data/takviye-state.json); sonraki haftalarda yalnız yeni ürünlere bakılır.
+# Uygulama tarafı: lib/supplement-catalog.ts
+name: İlaçlık takviye kataloğu güncelleme
+
+on:
+  schedule:
+    # Her çarşamba 02:41 UTC (TR 05:41) — sitenin sakin saatleri.
+    - cron: '41 2 * * 3'
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: En çok kaç sayfa açılsın (boş = sınırsız)
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: takviye
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Kataloğu üret
+        run: node scripts/takviye-build.mjs
+        env:
+          MAX_PAGES: ${{ inputs.max_pages || '1000000000' }}
+          BUDGET_MIN: '160'
+      - name: Değişiklik varsa yayımla
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/takviye data/takviye-state.json
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+          else
+            git commit -m "takviye: $(node -p "try{'sürüm '+require('./docs/takviye/version.json').v}catch{'durum güncellendi'}")"
+            git pull --rebase -q
+            git push
+          fi
