@@ -1,0 +1,39 @@
+name: Katalog güncelle
+
+on:
+  schedule:
+    # Her salı 03:17 UTC (TR 06:17). TİTCK listeleri genelde hafta sonuna doğru/pazartesi yayımlanır.
+    - cron: '17 3 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: katalog
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Değişiklik varsa yayımla
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+          else
+            git commit -m "katalog: sürüm $(node -p "require('./docs/version.json').v")"
+            git push
+          fi

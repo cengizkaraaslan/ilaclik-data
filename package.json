@@ -1,0 +1,13 @@
+{
+  "name": "ilaclik-data",
+  "private": true,
+  "type": "module",
+  "description": "İlaçlık uygulaması için TİTCK listelerinden üretilen ilaç kataloğu",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test scripts/"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}
